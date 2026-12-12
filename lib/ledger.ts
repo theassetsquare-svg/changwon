@@ -234,4 +234,12 @@ export const LEDGER: Record<string, 장부> = {
   "address": "서울 영등포구 영중로8길 6 (영등포동3가 8-1) 성남빌딩"
  }
 };
+/* [유재석홍길동 2026-12-13] 쪽 하나에만 싣는 예약담당 번호(가게 장부의 adv 는 그대로 — 다른 쪽에는 0) · 「광고」 라벨 0 · 고지 = rel */
+export type 쪽광고 = { telephone: string; nickname: string; rel: string };
+export const PAGE_ADV: Record<string, 쪽광고> = {
+  "/hall/dapsimni-miracle-night/": {"telephone":"010-8156-6558","nickname":"유재석","rel":"이 페이지의 예약 연락처는 답십리미라클나이트 예약담당 유재석이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
+  "/hall/daejeon-one/": {"telephone":"010-3242-1504","nickname":"홍길동","rel":"이 페이지의 예약 연락처는 대전원나이트 예약담당 홍길동이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
+  "/club/daejeon-one-night-4/": {"telephone":"010-3242-1504","nickname":"홍길동","rel":"이 페이지의 예약 연락처는 대전원나이트 예약담당 홍길동이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
+};
+export const pageAdvOf = (p: string): 쪽광고 | undefined => PAGE_ADV[String(p).replace(/\/?$/, "/")];
 export const ledgerOf = (name: string): 장부 | undefined => LEDGER[String(name).replace(/\s+/g, "")];

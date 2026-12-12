@@ -8,7 +8,7 @@ import { AD_VENUES, AD_BY_SLUG } from "@/lib/adnight-data";
 import { SITE } from "@/lib/site";
 import { ogAbsolute, ogSlug } from "@/lib/og";
 import { ADS } from "@/lib/venues";
-import { ledgerOf } from "@/lib/ledger";
+import { ledgerOf, pageAdvOf } from "@/lib/ledger";
 import { Salted } from "@/lib/salt";
 import { 대표로가는쪽찾기 } from "@/lib/search-exclude";
 
@@ -154,7 +154,8 @@ function jsonLd(v: AdVenue, 변형?: { faq?: { q: string; a: string }[] }, path?
     },
   };
   /* 2026-09-05 AI-088 — JSON-LD 전화는 +82 국가코드 꼴(화면 표기는 그대로) · 2026-09-25 광고주 장부 번호만 */
-  if (장?.adv && 장.telephone) nightClub.telephone = String(장.telephone).replace(/^0(\d{1,2})-?(\d{3,4})-?(\d{4})$/, '+82-$1-$2-$3');
+  const 쪽광 = pageAdvOf(path ?? nightPath(v.slug));
+  if (쪽광 || (장?.adv && 장.telephone)) nightClub.telephone = String(쪽광 ? 쪽광.telephone : 장!.telephone).replace(/^0(\d{1,2})-?(\d{3,4})-?(\d{4})$/, '+82-$1-$2-$3');
   if (장?.openingHours) nightClub.openingHours = 장.openingHours;
   if (장?.ageLimit) nightClub.typicalAgeRange = 장.ageLimit;
 
@@ -552,9 +553,10 @@ export default function AdNightPage({
 
   /* 2026-09-25 전부10 — 사실은 장부(lib/ledger.ts) verified 값만. 광고 라벨·전화·담당은 장부의 광고주일 때만. */
   const 장 = ledgerOf(v.keyword);
-  const 광고 = !!(장?.adv && 장.telephone);
-  const 번호 = 광고 ? (장!.telephone as string) : "";
-  const 담당 = 광고 ? (장!.nickname ?? "") : "";
+  const 쪽광 = pageAdvOf(path ?? nightPath(v.slug));
+  const 광고 = !!쪽광 || !!(장?.adv && 장.telephone);
+  const 번호 = 쪽광 ? 쪽광.telephone : 광고 ? (장!.telephone as string) : "";
+  const 담당 = 쪽광 ? 쪽광.nickname : 광고 ? (장!.nickname ?? "") : "";
   const 사실줄: [string, string][] = [];
   if (장?.address) 사실줄.push(["주소", 장.address]);
   if (장?.openingHours) 사실줄.push(["영업시간", 장.openingHours]);
@@ -603,7 +605,7 @@ export default function AdNightPage({
               {v.areaLabel}
             </p>
             {/* 설계도 4장 — 광고주 페이지 상단 「광고」 라벨 · 2026-09-25 장부의 광고주 쪽에만(비광고주 쪽에 라벨 0) */}
-            {광고 ? (
+            {광고 && !쪽광 ? (
               <p className="ad-label" style={{ margin: "8px 0 0", display: "inline-block", padding: "3px 10px", border: "1px solid #c9a227", borderRadius: 4, fontSize: 12, color: "#c9a227", letterSpacing: ".04em" }}>광고</p>
             ) : null}
             {/* 2026-09-25 — H1 은 쪽마다 다르게(같은 가게 두 쪽이 H1 「가게이름」 하나로 겹쳤다) · 가게이름이 맨 앞에 든 이 쪽 제목 */}
@@ -710,7 +712,7 @@ export default function AdNightPage({
                     >
                       {k}
                     </th>
-                    <td className="px-4 py-3 text-gray-100">{val}</td>
+                    <td className="px-4 py-3 text-gray-100">{쪽광 && k === "전화" ? <a href={`tel:${phoneDigits(번호)}`}>{val}</a> : val}</td>
                   </tr>
                 ))}
               </tbody>
@@ -772,19 +774,23 @@ export default function AdNightPage({
             </Link>
           </p>
         </nav>
-            <p data-frame="1" className="mt-3 text-[13px] leading-7 text-gray-400">{고지고르기(v.slug, 광고)}</p>
+            <p data-frame="1" className="mt-3 text-[13px] leading-7 text-gray-400">{쪽광 ? 쪽광.rel + " 만 19세 이상만 출입할 수 있습니다." : 고지고르기(v.slug, 광고)}</p>
             {/* ★ 2026-09-01 — 확인일·변동 고지(C7-03·C7-04). 2026-09-25 — 광고주가 아닌 쪽에 「광고 · 업소 제공 정보」라고 적지 않는다 */}
             <p data-frame="1" className="mt-1 text-[13px] leading-7 text-gray-400">
-              {광고 ? "광고 · 업소 제공 정보 · " : "공개된 자료 기준(업소와 제휴 관계 없음) · "}확인일 <time dateTime="2026-09-01">2026년 9월 1일</time>.
+              {쪽광 ? "업소 제공 정보 · " : 광고 ? "광고 · 업소 제공 정보 · " : "공개된 자료 기준(업소와 제휴 관계 없음) · "}확인일 <time dateTime="2026-09-01">2026년 9월 1일</time>.
               운영 사정에 따라 내용은 바뀔 수 있습니다.
             </p>
 </main>
 
       {광고 ? (
         <div className="callbar" role="complementary" aria-label="전화 연결">
+          {쪽광 ? (
+            <a href={`tel:${phoneDigits(번호)}`} aria-label={`전화 걸기 ${번호}`}>{번호}</a>
+          ) : (
           <a href={`tel:${phoneDigits(번호)}`}>
             📞 {v.keyword} {담당} {번호}
           </a>
+          )}
         </div>
       ) : (
         <div

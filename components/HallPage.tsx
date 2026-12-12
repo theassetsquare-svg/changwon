@@ -16,7 +16,7 @@ import { HALL_VENUES, HALL_BY_SLUG } from "@/lib/hall-data";
 import { SITE } from "@/lib/site";
 import { ADS } from "@/lib/venues";
 import GuideExtra from '@/components/GuideExtra';
-import { ledgerOf } from "@/lib/ledger";
+import { ledgerOf, pageAdvOf } from "@/lib/ledger";
 import { Salted } from "@/lib/salt";
 import { 대표로가는쪽찾기 } from "@/lib/search-exclude";
 
@@ -176,7 +176,9 @@ function jsonLd(v: HallVenue) {
       ...(장?.address ? { streetAddress: 장.address } : {}),
     },
   };
-  if (장?.adv && 장.telephone) place.telephone = 장.telephone;
+  const 쪽광 = pageAdvOf(hallPath(v.slug));
+  if (쪽광) place.telephone = 쪽광.telephone;
+  else if (장?.adv && 장.telephone) place.telephone = 장.telephone;
   if (장?.openingHours) place.openingHours = 장.openingHours;
   /* 2026-09-24 — JSON-LD image = og·본문 첫 그림(같은 파일) */
   place.image = thumb({ pathname: hallPath(v.slug), alt: v.ogAlt, v: (v as { ogV?: string }).ogV }).url;
@@ -247,9 +249,10 @@ export default function HallPage({ venue: v }: { venue: HallVenue }) {
 
   /* 2026-09-25 전부10 — 사실 표·전화·광고 라벨은 장부(lib/ledger.ts) verified 값만 */
   const 장 = ledgerOf(v.keyword);
-  const 광고 = !!(장?.adv && 장.telephone);
-  const 번호 = 광고 ? (장!.telephone as string) : "";
-  const 담당 = 광고 ? (장!.nickname ?? "") : "";
+  const 쪽광 = pageAdvOf(hallPath(v.slug));
+  const 광고 = !!쪽광 || !!(장?.adv && 장.telephone);
+  const 번호 = 쪽광 ? 쪽광.telephone : 광고 ? (장!.telephone as string) : "";
+  const 담당 = 쪽광 ? 쪽광.nickname : 광고 ? (장!.nickname ?? "") : "";
   const 사실줄: [string, string][] = [["업소명", v.spaced]];
   if (장?.address) 사실줄.push(["주소", 장.address]);
   if (장?.openingHours) 사실줄.push(["영업시간", 장.openingHours]);
@@ -281,7 +284,7 @@ export default function HallPage({ venue: v }: { venue: HallVenue }) {
             {/* ① 도입 — 답은 끝에 둔다 */}
             <header className="mb-7">
               {/* ★ 설계도 4장 — 광고주 쪽에는 상단에 「광고」 라벨을 단다(장부의 광고주만). */}
-              {광고 ? (
+              {광고 && !쪽광 ? (
                 <p
                   className="ad-label"
                   style={{
@@ -347,7 +350,7 @@ export default function HallPage({ venue: v }: { venue: HallVenue }) {
                   {사실줄.map(([k, val]) => (
                     <tr key={k}>
                       <th scope="row">{k}</th>
-                      <td>{val}</td>
+                      <td>{쪽광 && k === "전화" ? <a href={`tel:${phoneDigits(번호)}`}>{val}</a> : val}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -451,15 +454,19 @@ export default function HallPage({ venue: v }: { venue: HallVenue }) {
               </Link>
             </p>
           </nav>
-              <p className="mt-3 text-[13px] leading-7 text-gray-400">{고지고르기(v.slug, 광고)} 운영 사정에 따라 내용은 바뀔 수 있습니다.</p>
+              <p className="mt-3 text-[13px] leading-7 text-gray-400">{쪽광 ? 쪽광.rel + " 만 19세 이상만 출입할 수 있습니다." : `${고지고르기(v.slug, 광고)} 운영 사정에 따라 내용은 바뀔 수 있습니다.`}</p>
 </main>
       </div>
 
       {광고 ? (
         <div className="hallbar" role="complementary" aria-label="전화 연결">
+          {쪽광 ? (
+            <a href={`tel:${phoneDigits(번호)}`} aria-label={`전화 걸기 ${번호}`}>{번호}</a>
+          ) : (
           <a href={`tel:${phoneDigits(번호)}`}>
             📞 {v.keyword} {담당} {번호}
           </a>
+          )}
         </div>
       ) : (
         <div className="hallbar" role="complementary" aria-label="광고 문의">
