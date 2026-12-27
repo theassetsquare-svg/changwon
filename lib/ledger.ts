@@ -14,10 +14,8 @@ export const LEDGER: Record<string, 장부> = {
  },
  "불광동호박나이트": {
   "id": "bulgwang-hobak",
-  "adv": true,
-  "address": "서울 은평구 통일로 730 (불광동 281-92) 지하",
-  "telephone": "010-2221-1937",
-  "nickname": "손흥민"
+  "adv": false,
+  "address": "서울 은평구 통일로 730 (불광동 281-92) 지하"
  },
  "부평키스나이트": {
   "id": "bupyeong-kiss",
@@ -26,12 +24,10 @@ export const LEDGER: Record<string, 장부> = {
  },
  "부산아시아드나이트": {
   "id": "busan-asiad",
-  "adv": true,
+  "adv": false,
   "address": "부산 동래구 온천장로107번길 32 (온천동 137)",
   "openingHours": "월~토 오후 7시~새벽 5시 · 일요일 정기휴무",
-  "parking": "주차 가능",
-  "telephone": "010-3614-1056",
-  "nickname": "새우깡"
+  "parking": "주차 가능"
  },
  "창원룰루랄라나이트": {
   "id": "changwon-lululala",
