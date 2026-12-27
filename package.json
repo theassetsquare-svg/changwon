@@ -15,7 +15,7 @@
     "og:thumbs": "node scripts/og/thumbs.mjs",
     "gate:thumbs": "node scripts/thumb-gate.mjs",
     "live:thumbs": "node scripts/thumb-live.mjs",
-    "postbuild": "node scripts/thin-names.js"
+    "postbuild": "node scripts/thin-names.js && (node scripts/rss-from-out.mjs out || true)"
   },
   "dependencies": {
     "next": "14.2.18",
