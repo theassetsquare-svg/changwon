@@ -27,8 +27,8 @@ function bodyOf(h) {
 const sm = fs.readFileSync(path.join(OUT, 'sitemap.xml'), 'utf8');
 // 고친 날이 없는 쪽은 앞 RSS 에 적힌 날짜를 쓴다
 const old = {};
-try { for (const [i] of fs.readFileSync(path.join(OUT, 'rss.xml'), 'utf8').matchAll(/<item>[\s\S]*?<\/item>/g)) { const l = un(attr(i, /<link>([^<]+)/)), d = new Date(attr(i, /<pubDate>([^<]+)/)); if (l && !isNaN(d)) old[l] = new Date(+d + 9 * 3600e3).toISOString().slice(0, 10); } } catch {}
-const urls = [...sm.matchAll(/<url>[\s\S]*?<\/url>/g)].map(([b]) => ({ loc: un(attr(b, /<loc>([^<]+)/).trim()), d: attr(b, /<lastmod>(\d{4}-\d\d-\d\d)/) })).map((u) => ({ ...u, d: u.d || old[u.loc] || '' })).filter((u) => u.loc && u.d);
+try { for (const [i] of fs.readFileSync(path.join(OUT, 'rss.xml'), 'utf8').matchAll(/<item>[\s\S]*?<\/item>/g)) { const l = un(attr(i, /<link>([^<]+)/)), d = new Date(attr(i, /<pubDate>([^<]+)/)); if (l && !isNaN(d)) old[l.replace(/\/$/, '')] = new Date(+d + 9 * 3600e3).toISOString().slice(0, 10); } } catch {}
+const urls = [...sm.matchAll(/<url>[\s\S]*?<\/url>/g)].map(([b]) => ({ loc: un(attr(b, /<loc>([^<]+)/).trim()), d: attr(b, /<lastmod>(\d{4}-\d\d-\d\d)/) })).map((u) => ({ ...u, d: u.d || old[u.loc.replace(/\/$/, '')] || '' })).filter((u) => u.loc && u.d);
 const origin = new URL(urls[0].loc).origin;
 const items = [];
 for (const u of urls.sort((a, b) => b.d.localeCompare(a.d))) {
