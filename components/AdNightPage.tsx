@@ -799,7 +799,7 @@ export default function AdNightPage({
           aria-label="광고 제휴 문의"
         >
           <span>
-            {문의앞말고르기(v.slug)} <b>{ADS.kakao}</b>
+            {/^대전(원|세븐)나이트$/.test(v.keyword) ? "광고문의 카톡" : 문의앞말고르기(v.slug)} <b>{ADS.kakao}</b>
           </span>
         </div>
       )}

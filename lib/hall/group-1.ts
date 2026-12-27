@@ -628,8 +628,6 @@ export const GROUP_1: HallVenue[] = [
     locality: "대전광역시 중구",
     region: "대전광역시",
     hallType: "단일 홀",
-    contactName: "영탁",
-    phone: "010-7770-0869",
     ogV: "-v2",
     title: "대전세븐나이트, 무대 뒤쪽 자리가 비는 이유",
     description:

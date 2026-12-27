@@ -72,10 +72,9 @@ export const LEDGER: Record<string, 장부> = {
  },
  "대전세븐나이트": {
   "id": "daejeon-seven",
-  "adv": true,
+  "adv": false,
   "address": "대전 중구 당디로 112 (유천동 332-28)",
-  "telephone": "010-7770-0869",
-  "nickname": "영탁"
+  "openingHours": "매일 오후 6시~새벽 5시"
  },
  "답십리미라클나이트": {
   "id": "dapsimni-miracle",
@@ -232,8 +231,6 @@ export const LEDGER: Record<string, 장부> = {
 export type 쪽광고 = { telephone: string; nickname: string; rel: string };
 export const PAGE_ADV: Record<string, 쪽광고> = {
   "/hall/dapsimni-miracle-night/": {"telephone":"010-8156-6558","nickname":"유재석","rel":"이 페이지의 예약 연락처는 답십리미라클나이트 예약담당 유재석이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
-  "/hall/daejeon-one/": {"telephone":"010-3242-1504","nickname":"홍길동","rel":"이 페이지의 예약 연락처는 대전원나이트 예약담당 홍길동이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
-  "/club/daejeon-one-night-4/": {"telephone":"010-3242-1504","nickname":"홍길동","rel":"이 페이지의 예약 연락처는 대전원나이트 예약담당 홍길동이 직접 낸 번호로, 업소 제공 정보를 그대로 실었습니다(확인일 2026-12-13). 현장 상황과 다를 수 있으니 방문 전에 확인이 필요합니다."},
 };
 export const pageAdvOf = (p: string): 쪽광고 | undefined => PAGE_ADV[String(p).replace(/\/?$/, "/")];
 export const ledgerOf = (name: string): 장부 | undefined => LEDGER[String(name).replace(/\s+/g, "")];
