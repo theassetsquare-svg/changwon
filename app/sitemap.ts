@@ -31,7 +31,8 @@ function 쪽이있나(경로: string): boolean {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  /* 2026-12-27 — 만들 때마다 모든 쪽의 고친 날을 오늘로 적던 것을 뺐다.
+     구글 문서: lastmod 는 쪽을 정말 고친 날일 때만 쓰인다. 모르면 적지 않는다. */
 
   const core: MetadataRoute.Sitemap = NAV.map((n) => ({
     /* ★ 2026-09-02 (A2 묶음①) — 홈이 사이트맵에 "https://g.nolcool.com" (끝 슬래시 없음)로
@@ -39,7 +40,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
        네이버가 두 주소를 다른 쪽으로 볼 수 있다. 아래 슬래시로() 는 pathname 이 이미 "/" 라
        그냥 지나쳐서 못 고쳤다. 여기서 처음부터 슬래시를 붙인다. */
     url: `${SITE.url}${n.href === "/" ? "/" : n.href}`,
-    lastModified: now,
     changeFrequency:
       n.href === "/" || n.href === "/news" || n.href === "/event"
         ? "daily"
@@ -63,7 +63,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const nightHub: MetadataRoute.Sitemap = [
     {
       url: `${SITE.url}/night-guide`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -72,7 +71,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // 전국 나이트 광고 페이지 13개 (append)
   const adVenues: MetadataRoute.Sitemap = AD_VENUES.filter((v) => 쪽이있나(nightPath(v.slug))).map((v) => ({
     url: `${SITE.url}${nightPath(v.slug)}`,
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
@@ -82,7 +80,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const hallHub: MetadataRoute.Sitemap = [
     {
       url: `${SITE.url}/hall-guide-9`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -90,7 +87,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const hallVenues: MetadataRoute.Sitemap = HALL_VENUES.map((v) => ({
     url: `${SITE.url}${hallPath(v.slug)}`,
-    lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
@@ -103,7 +99,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
          사이트맵이 /business-district/ 를 가리켜 같은 글이 주소 2개로 잡히고 있었다(중복 문서).
          홈 푸터 링크와 같은 /area/business-district/ 하나로 맞춘다. */
       url: `${SITE.url}/area/business-district/`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,
     },
@@ -142,7 +137,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   })();
   const indexTest: MetadataRoute.Sitemap = 손HTML.map((p) => ({
     url: `${SITE.url}${p}`,
-    lastModified: now,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
